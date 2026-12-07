@@ -17,6 +17,7 @@ import {
   ITEM_FLINT,
   ITEM_NAMES,
   ITEM_OIL_CAN,
+  ITEM_SHORT_NAMES,
   ITEM_SPECTACLES,
   PALETTE,
   SCENE_COTTAGE,
@@ -31,9 +32,9 @@ import {
   STRIP_TOP,
 } from './config.js';
 import { paintCottageScene, paintExteriorScene, paintLampRoomScene } from './art.js';
-import { drawBram, drawMailBoat, drawMiso, drawWren } from './characters.js';
+import { drawBram, drawBramAtDoor, drawMailBoat, drawMiso, drawWren } from './characters.js';
 import { boatClockText, currentLine, dialogueChoices, formatElapsed, heroScale, visibleDialogueText } from './engine.js';
-import { SCENES, currentObjective } from './story.js';
+import { SCENES, bramRemembersDeeds, currentObjective } from './story.js';
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
@@ -119,7 +120,7 @@ export function createRenderer(canvas) {
     const progress = game.flags.lampLit ? 0.72 : 0.46 + Math.min(0.14, game.elapsed / 1200);
     const x = 240 + progress * 620;
     const y = 404 + Math.sin(time * 1.3) * 3;
-    drawMailBoat(ctx, x, y, 1, game.flags.lampLit);
+    drawMailBoat(ctx, x, y, 1.35, game.flags.lampLit);
   }
 
   function drawStormRain(time) {
@@ -135,37 +136,66 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawHotspotGlow(game, view, time) {
+  // Hotspot markers that sit ON the usable thing: a soft lantern-glow pool
+  // over the object and a verb chip ("Search · Rain barrel"), so what
+  // answers a click reads as an object, never as an empty outline. The
+  // hovered hotspot also gets its full outline.
+  function drawHotspotMarkers(game, view, time) {
     const scene = SCENES[game.scene];
+    const placedChips = game.dialogue
+      ? [{ x: DIALOGUE_BOX.x, y: DIALOGUE_BOX.y, width: DIALOGUE_BOX.width, height: DIALOGUE_BOX.height }]
+      : [];
     for (const hotspot of scene.hotspots) {
       const hovered = view.hoverHotspot === hotspot.id;
       const revealed = view.revealHotspots;
       if (!hovered && !revealed) continue;
-      const pulse = 0.5 + Math.sin(time * 3.2) * 0.16;
+      const rect = hotspot.rect;
+      const cx = rect.x + rect.width / 2;
+      const cy = rect.y + rect.height / 2;
+      const pulse = 0.5 + Math.sin(time * 3.2 + cx * 0.01) * 0.16;
       ctx.save();
-      ctx.strokeStyle = hovered ? PALETTE.goldBright : `rgba(232,179,75,${pulse})`;
-      ctx.lineWidth = hovered ? 3.4 : 2.4;
+      const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(rect.width, rect.height) * 0.62);
+      glow.addColorStop(0, hovered ? 'rgba(255,217,122,0.34)' : `rgba(255,217,122,${0.2 + pulse * 0.12})`);
+      glow.addColorStop(1, 'rgba(255,217,122,0)');
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.roundRect(hotspot.rect.x, hotspot.rect.y, hotspot.rect.width, hotspot.rect.height, 12);
+      ctx.ellipse(cx, cy, rect.width * 0.62, rect.height * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = hovered ? PALETTE.goldBright : `rgba(255,217,122,${0.55 + pulse * 0.3})`;
+      ctx.lineWidth = hovered ? 3 : 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7 + pulse * 2, 0, Math.PI * 2);
       ctx.stroke();
-      if (revealed || hovered) {
-        ctx.font = `600 17px ${FONT_BODY}`;
-        const label = hotspot.label;
-        const width = ctx.measureText(label).width + 20;
-        const labelX = Math.min(1280 - width - 8, Math.max(8, hotspot.rect.x + hotspot.rect.width / 2 - width / 2));
-        const labelY = Math.max(8, hotspot.rect.y - 34);
-        ctx.fillStyle = 'rgba(20,16,10,0.82)';
+      if (hovered) {
+        ctx.strokeStyle = PALETTE.goldBright;
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.roundRect(labelX, labelY, width, 27, 8);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(232,179,75,0.8)';
-        ctx.lineWidth = 1.4;
+        ctx.roundRect(rect.x, rect.y, rect.width, rect.height, 12);
         ctx.stroke();
-        ctx.fillStyle = PALETTE.paper;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(label, labelX + width / 2, labelY + 14);
       }
+      ctx.font = `600 16.5px ${FONT_BODY}`;
+      const chipText = `${hotspot.verb} \u00b7 ${hotspot.label}`;
+      const width = ctx.measureText(chipText).width + 22;
+      const chipX = Math.min(1280 - width - 8, Math.max(8, cx - width / 2));
+      let chipY = Math.max(8, rect.y - 36);
+      for (const placed of placedChips) {
+        const placedHeight = placed.height ?? 30;
+        if (chipX < placed.x + placed.width && chipX + width > placed.x && chipY < placed.y + placedHeight && chipY + 30 > placed.y) {
+          chipY = Math.max(8, placed.y - 33);
+        }
+      }
+      placedChips.push({ x: chipX, y: chipY, width, height: 30 });
+      ctx.fillStyle = 'rgba(20,16,10,0.86)';
+      ctx.beginPath();
+      ctx.roundRect(chipX, chipY, width, 28, 8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(232,179,75,0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.paper;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(chipText, chipX + width / 2, chipY + 15);
       ctx.restore();
     }
   }
@@ -180,7 +210,8 @@ export function createRenderer(canvas) {
       if (game.screen === SCREEN_ENDING) drawStormRain(time * 0.4);
     }
     if (game.scene === SCENE_LAMP_ROOM && !game.flags.lampLit) drawStormRain(time * 0.5);
-    drawHotspotGlow(game, view, time);
+    drawHotspotMarkers(game, view, time);
+    if (game.scene === SCENE_EXTERIOR && game.screen === SCREEN_ENDING) drawBramAtDoor(ctx, time);
     if (game.scene === SCENE_COTTAGE) {
       drawBram(ctx, game.flags, time);
       if (game.catScene === SCENE_COTTAGE) drawMiso(ctx, 122, 548, 1, time, game.flags.catFollowed);
@@ -234,22 +265,20 @@ export function createRenderer(canvas) {
     });
     if (choices) {
       choices.forEach((choice, i) => {
-        const y = box.y + 92 + i * 0;
-        void y;
         const chipX = box.x + 26 + i * 292;
-        const chipY = box.y + box.height - 38;
+        const chipY = box.y + box.height - 42;
         const hovered = view.hoverChoice === i;
-        ctx.fillStyle = hovered ? 'rgba(232,179,75,0.9)' : 'rgba(244,232,207,0.14)';
+        ctx.fillStyle = hovered ? 'rgba(232,179,75,0.95)' : 'rgba(244,232,207,0.16)';
         ctx.beginPath();
-        ctx.roundRect(chipX, chipY, 278, 28, 8);
+        ctx.roundRect(chipX, chipY, 278, 32, 8);
         ctx.fill();
         ctx.strokeStyle = PALETTE.gold;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.fillStyle = hovered ? '#241708' : PALETTE.paper;
-        ctx.font = `600 15.5px ${FONT_BODY}`;
+        ctx.font = `600 16px ${FONT_BODY}`;
         ctx.textAlign = 'center';
-        ctx.fillText(`${i + 1}. ${choice.label}`, chipX + 139, chipY + 19);
+        ctx.fillText(`${i + 1}. ${choice.label}`, chipX + 139, chipY + 21);
         ctx.textAlign = 'left';
       });
     } else {
@@ -388,11 +417,11 @@ export function createRenderer(canvas) {
       ctx.lineWidth = selected ? 3 : 1.6;
       ctx.stroke();
       if (itemId) {
-        drawItemIcon(itemId, x + INVENTORY_SLOT_SIZE / 2, INVENTORY_TOP + 36);
+        drawItemIcon(itemId, x + INVENTORY_SLOT_SIZE / 2, INVENTORY_TOP + 34);
         ctx.fillStyle = PALETTE.paper;
-        ctx.font = `600 12.5px ${FONT_BODY}`;
+        ctx.font = `600 12px ${FONT_BODY}`;
         ctx.textAlign = 'center';
-        ctx.fillText(ITEM_NAMES[itemId], x + INVENTORY_SLOT_SIZE / 2, INVENTORY_TOP + INVENTORY_SLOT_SIZE - 9);
+        ctx.fillText(ITEM_SHORT_NAMES[itemId], x + INVENTORY_SLOT_SIZE / 2, INVENTORY_TOP + INVENTORY_SLOT_SIZE - 8);
         ctx.textAlign = 'left';
       } else {
         ctx.fillStyle = 'rgba(217,201,163,0.35)';
@@ -459,14 +488,19 @@ export function createRenderer(canvas) {
     ctx.textAlign = 'center';
     ctx.fillStyle = PALETTE.paper;
     ctx.font = `700 54px ${FONT_DISPLAY}`;
-    ctx.fillText('The Light Burns', 640, 190);
+    ctx.fillText('The Light Burns', 640, 178);
     ctx.fillStyle = PALETTE.goldBright;
     ctx.font = `italic 22px ${FONT_BODY}`;
-    ctx.fillText('The mail boat rounds Gull Rock safe, and every letter goes home.', 640, 238);
+    ctx.fillText('The mail boat rounds Gull Rock safe, and every letter goes home.', 640, 224);
     ctx.fillStyle = PALETTE.paper;
     ctx.font = `20px ${FONT_BODY}`;
-    ctx.fillText(`Kept in ${formatElapsed(game.elapsed)} \u00b7 Hints asked: ${game.hintsUsed} \u00b7 Miso: ${game.flags.catFed ? 'fed, following, smug' : 'unfed and judging'}`, 640, 292);
-    ctx.fillText('Click, or press Enter, to keep the light again', 640, 342);
+    ctx.fillText(`Kept in ${formatElapsed(game.elapsed)} \u00b7 Hints asked: ${game.hintsUsed} \u00b7 Miso: ${game.flags.catFed ? 'fed, following, smug' : 'unfed and judging'}`, 640, 276);
+    ctx.font = `italic 18px ${FONT_BODY}`;
+    ctx.fillStyle = PALETTE.paperDim;
+    ctx.fillText(`Bram remembers: ${bramRemembersDeeds(game.flags).join(' \u00b7 ')}`, 640, 308);
+    ctx.font = `20px ${FONT_BODY}`;
+    ctx.fillStyle = PALETTE.paper;
+    ctx.fillText('Click, or press Enter, to keep the light again', 640, 350);
     ctx.textAlign = 'left';
   }
 

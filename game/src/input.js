@@ -80,8 +80,8 @@ export function createInput(canvas, game, hooks) {
     if (!choices) return -1;
     for (let i = 0; i < choices.length; i += 1) {
       const cx = DIALOGUE_BOX.x + 26 + i * 292;
-      const cy = DIALOGUE_BOX.y + DIALOGUE_BOX.height - 38;
-      if (x >= cx && x <= cx + 278 && y >= cy && y <= cy + 28) return i;
+      const cy = DIALOGUE_BOX.y + DIALOGUE_BOX.height - 42;
+      if (x >= cx && x <= cx + 278 && y >= cy && y <= cy + 32) return i;
     }
     return -1;
   }

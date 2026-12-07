@@ -54,7 +54,8 @@ export const OPENING_LINES = [
 
 export const OBJECTIVE_STEPS = [
   { id: 'meetBram', text: 'Talk to Old Bram in the cottage', done: (f) => f.metBram },
-  { id: 'spectacles', text: 'Find Bram\u2019s spectacles', done: (f) => f.bramCanSee },
+  { id: 'spectacles', text: 'Find Bram\u2019s spectacles', done: (f) => f.hasSpectacles || f.bramCanSee },
+  { id: 'giveSpectacles', text: 'Give Bram his spectacles', done: (f) => f.bramCanSee },
   { id: 'oil', text: 'Take the oil can from the shelf', done: (f) => f.hasOil },
   { id: 'flint', text: 'Search the rain barrel for the flint', done: (f) => f.hasFlint },
   { id: 'unlock', text: 'Unlock the lamp-room door', done: (f) => f.doorUnlocked },
@@ -73,6 +74,7 @@ export function currentObjective(flags) {
 export const HINT_LINES = {
   meetBram: 'The cottage door is warm and lit. Bram will be by his fire, grumbling at his knee.',
   spectacles: 'Bram squints at the mantelpiece when he talks. Something small and glinting sits up there.',
+  giveSpectacles: 'Spectacles in hand. Use them on Bram himself \u2014 a keeper hands over his light properly, eyes first.',
   oil: 'The shelf by the cottage window holds the lamp oil. Bram said to take it.',
   flint: 'Bram dropped his flint striker in the rain barrel outside, the day his knee gave out.',
   unlock: 'The brass key fits the lamp-room door, at the foot of the tower.',
@@ -143,7 +145,38 @@ export function bramChoiceLines(choiceId, flags) {
       { who: KEEPER_NAME, text: 'Find those spectacles, Wren, and I\u2019ll give you the key myself. A keeper hands over his light properly.' },
     ];
   }
+  if (choiceId === 'step') {
+    return [
+      { who: KEEPER_NAME, text: 'Ha! Taught you that at nine years old, and it stuck. The step sings, the rail holds, the keeper climbs. Go.' },
+      { who: HEROINE_NAME, text: 'The step sings, the rail holds. I\u2019ll hear you all the way up, Bram.' },
+    ];
+  }
+  if (choiceId === 'misoAfter') {
+    return [
+      { who: KEEPER_NAME, text: flags.catFed ? 'Fed and following you already, I see. She only supervises keepers she trusts. Mind you earn it.' : 'Still judging you from the door, is she? The dried fish on the table, Wren. Even a cat keeps better company fed.' },
+      { who: HEROINE_NAME, text: 'Miso and I have an arrangement. She judges, I climb.' },
+    ];
+  }
+  if (choiceId === 'boat') {
+    return [
+      { who: KEEPER_NAME, text: 'Nine o\u2019clock, and every letter aboard comes home. That\u2019s the whole of it. That was always the whole of it.' },
+      { who: HEROINE_NAME, text: 'Every letter home. Watch for my beam, Bram.' },
+    ];
+  }
   return bramGreeting(flags);
+}
+
+// Bram remembers every deed: the ending card names what Wren actually did,
+// in the order a keeper would recount it by the fire.
+export function bramRemembersDeeds(flags) {
+  const deeds = [];
+  if (flags.bramCanSee) deeds.push('spectacles returned');
+  if (flags.hasKey || flags.doorUnlocked) deeds.push('key handed over');
+  if (flags.hasFlint) deeds.push('flint remembered');
+  if (flags.catFed) deeds.push('Miso fed');
+  if (flags.oilPoured) deeds.push('oil poured slow');
+  if (flags.lampLit) deeds.push('the light raised');
+  return deeds;
 }
 
 export function spectaclesGivenLines() {
@@ -153,7 +186,15 @@ export function spectaclesGivenLines() {
     { who: KEEPER_NAME, text: 'Now. The key to the lamp room. Forty years in my pocket; tonight it rides in yours.' },
     { who: KEEPER_NAME, text: 'And hear this: my flint striker \u2014 I dropped it in the rain barrel the morning my knee went. Fish it out before you climb. The oil\u2019s on the shelf; take the whole can.' },
     { who: HEROINE_NAME, text: 'Key, flint, oil. Thank you, Bram.' },
-    { who: KEEPER_NAME, text: 'Thank me by lighting her. Go on, keeper.' },
+    {
+      who: KEEPER_NAME,
+      text: 'Thank me by lighting her. And mind yourself on that tower, girl.',
+      choices: [
+        { label: 'The third step sings. I remember.', goto: 'step' },
+        { label: 'What about Miso?', goto: 'misoAfter' },
+        { label: 'Nine o\u2019clock, Bram. I\u2019ll be back.', goto: 'boat' },
+      ],
+    },
   ];
 }
 

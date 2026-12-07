@@ -49,6 +49,13 @@ export function drawWren(ctx, hero, scale, time) {
   ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.14)';
   ctx.fillRect(-13, -108, 7, 60);
+  // Lantern-side rim light so her silhouette reads against dark scenes.
+  ctx.strokeStyle = 'rgba(255,220,150,0.85)';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(13, -106);
+  ctx.lineTo(23, -50);
+  ctx.stroke();
   ctx.fillStyle = PALETTE.gold;
   for (let i = 0; i < 3; i += 1) {
     ctx.beginPath();
@@ -182,18 +189,20 @@ export function drawBram(ctx, flags, time) {
   ctx.arc(x + 8, y - 160, 2.2, 0, Math.PI * 2);
   ctx.fill();
   if (flags.bramCanSee) {
-    ctx.strokeStyle = '#d9c9a3';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#e8b34b';
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(x - 9, y - 160, 7, 0, Math.PI * 2);
+    ctx.arc(x - 10, y - 160, 9, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(x + 9, y - 160, 7, 0, Math.PI * 2);
+    ctx.arc(x + 10, y - 160, 9, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(x - 2, y - 161);
-    ctx.lineTo(x + 2, y - 161);
+    ctx.moveTo(x - 1, y - 161);
+    ctx.lineTo(x + 1, y - 161);
     ctx.stroke();
+    ctx.fillStyle = 'rgba(255,240,190,0.95)';
+    ctx.fillRect(x - 15, y - 167, 4, 4);
   } else {
     ctx.strokeStyle = '#8a6a4a';
     ctx.lineWidth = 2.4;
@@ -213,6 +222,80 @@ export function drawBram(ctx, flags, time) {
   ctx.beginPath();
   ctx.roundRect(x - 88, y - 46, 38, 14, 6);
   ctx.fill();
+}
+
+// Bram at the cottage door for the ending: knee, stick and all, he has
+// come out to watch his apprentice's beam sweep the channel.
+export function drawBramAtDoor(ctx, time) {
+  const x = 292;
+  const y = 512;
+  groundShadow(ctx, x, y, 40);
+  ctx.save();
+  ctx.translate(x, y);
+  // Walking stick.
+  ctx.strokeStyle = '#4a3220';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(30, -96);
+  ctx.lineTo(38, 0);
+  ctx.stroke();
+  // Legs and boots, one knee stiff.
+  ctx.strokeStyle = '#26304a';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-8, -62);
+  ctx.lineTo(-10, -4);
+  ctx.moveTo(10, -62);
+  ctx.lineTo(16, -4);
+  ctx.stroke();
+  ctx.fillStyle = '#191d28';
+  ctx.fillRect(-20, -8, 18, 7);
+  ctx.fillRect(8, -8, 18, 7);
+  // Cardigan.
+  const breathe = Math.sin(time * 1.1) * 1.4;
+  ctx.fillStyle = '#5d4a36';
+  ctx.beginPath();
+  ctx.roundRect(-26, -128 + breathe * 0.3, 52, 72, 14);
+  ctx.fill();
+  ctx.fillStyle = '#e8dcc0';
+  ctx.beginPath();
+  ctx.moveTo(-8, -126);
+  ctx.lineTo(8, -126);
+  ctx.lineTo(0, -100);
+  ctx.closePath();
+  ctx.fill();
+  // Arm to the stick.
+  ctx.strokeStyle = '#5d4a36';
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.moveTo(20, -116);
+  ctx.lineTo(30, -96);
+  ctx.stroke();
+  ctx.fillStyle = '#e0b48c';
+  ctx.beginPath();
+  ctx.arc(30, -95, 6, 0, Math.PI * 2);
+  ctx.fill();
+  // Head, beard, spectacles on.
+  ctx.fillStyle = '#eec39a';
+  ctx.beginPath();
+  ctx.arc(0, -146, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f4ead0';
+  ctx.beginPath();
+  ctx.moveTo(-15, -140);
+  ctx.quadraticCurveTo(0, -102, 15, -140);
+  ctx.quadraticCurveTo(0, -128, -15, -140);
+  ctx.fill();
+  ctx.strokeStyle = '#d9c9a3';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(-6, -148, 5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(6, -148, 5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 export function drawMiso(ctx, x, y, scale, time, following) {

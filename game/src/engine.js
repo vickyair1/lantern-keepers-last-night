@@ -418,14 +418,21 @@ export function interact(game, hotspotId) {
   else if (game.scene === SCENE_LAMP_ROOM) interactLampRoom(game, hotspotId);
 }
 
+function objectNameForSentence(label) {
+  if (label.startsWith('The ')) return `the ${label.slice(4)}`;
+  if (label === 'Old Bram' || label === 'Miso the cat') return label;
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
 export function cursorLabel(game, hotspotId) {
   const scene = SCENES[game.scene];
   const hotspot = scene.hotspots.find((h) => h.id === hotspotId);
   if (!hotspot) return 'Walk here';
+  const name = objectNameForSentence(hotspot.label);
   if (game.selectedItem) {
-    return `Use ${ITEM_NAMES[game.selectedItem]} on ${hotspot.label.toLowerCase()}`;
+    return `Use ${ITEM_NAMES[game.selectedItem]} on ${name}`;
   }
-  return `${hotspot.verb} ${hotspot.label.toLowerCase()}`;
+  return `${hotspot.verb} ${name}`;
 }
 
 export function requestHint(game) {
@@ -486,7 +493,7 @@ export function stepGame(game, dt) {
 
 export function heroScale(hero) {
   const t = (hero.y - 430) / (585 - 430);
-  return 0.78 + Math.min(1, Math.max(0, t)) * 0.34;
+  return 1.02 + Math.min(1, Math.max(0, t)) * 0.42;
 }
 
 export function formatElapsed(seconds) {
