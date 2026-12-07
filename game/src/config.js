@@ -8,7 +8,7 @@ export const STAGE_HEIGHT = 720;
 export const SCENE_HEIGHT = 600;
 export const STRIP_TOP = 600;
 
-export const DIALOGUE_BOX = { x: 190, y: 462, width: 900, height: 124 };
+export const DIALOGUE_BOX = { x: 190, y: 452, width: 900, height: 132 };
 export const INVENTORY_SLOT_SIZE = 88;
 export const INVENTORY_SLOT_GAP = 12;
 export const INVENTORY_SLOTS = 5;
@@ -67,16 +67,6 @@ export const ITEM_FLINT = 'flintStriker';
 
 export const ITEM_NAMES = {
   [ITEM_SPECTACLES]: "Bram's spectacles",
-  [ITEM_DRIED_FISH]: 'Dried fish',
-  [ITEM_BRASS_KEY]: 'Brass key',
-  [ITEM_OIL_CAN]: 'Oil can',
-  [ITEM_FLINT]: 'Flint striker',
-};
-
-// Short slot labels: the full names ride in the cursor sentence, the
-// inventory slots carry names that fit their boxes at a glance.
-export const ITEM_SHORT_NAMES = {
-  [ITEM_SPECTACLES]: 'Spectacles',
   [ITEM_DRIED_FISH]: 'Dried fish',
   [ITEM_BRASS_KEY]: 'Brass key',
   [ITEM_OIL_CAN]: 'Oil can',

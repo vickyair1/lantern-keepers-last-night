@@ -3,7 +3,7 @@
 // select and dialogue calls a player's clicks make — so every frame is a
 // moment the game genuinely reaches, staged at its most readable.
 
-import { ITEM_BRASS_KEY, ITEM_DRIED_FISH, ITEM_FLINT, ITEM_OIL_CAN, ITEM_SPECTACLES } from './config.js';
+import { ITEM_BRASS_KEY, ITEM_FLINT, ITEM_OIL_CAN, ITEM_SPECTACLES } from './config.js';
 import {
   advanceDialogue,
   beginDialogue,
@@ -88,52 +88,28 @@ function playToLampRoom(game) {
   doInteract(game, 'lampDoor');
 }
 
-function feedMiso(game) {
-  selectItem(game, ITEM_DRIED_FISH);
-  doInteract(game, 'miso');
-  finishDialogue(game);
-}
-
 function stageCover(game) {
   playToKeyAndOil(game);
-  feedMiso(game);
   doInteract(game, 'exitDoor');
-  doInteract(game, 'rainBarrel');
-  finishDialogue(game);
-  selectItem(game, ITEM_BRASS_KEY);
-  game.hero.x = 1150;
-  game.hero.y = 570;
-  game.hero.targetX = 1150;
-  game.hero.targetY = 570;
-  game.hero.facing = -1;
+  game.hero.x = 500;
+  game.hero.y = 470;
+  game.hero.targetX = 500;
+  game.hero.targetY = 470;
+  game.hero.facing = 1;
   beginDialogue(game, [
-    { who: HEROINE_NAME, text: 'Flint found, key in pocket, oil on my back. One climb, Miso \u2014 then she burns.' },
+    { who: HEROINE_NAME, text: 'Oil in hand, Bram\u2019s key in my pocket, and his flint waiting in the rain barrel. One climb, and she burns.' },
   ]);
   typeOutLine(game);
-  return { hoverHotspot: 'lampDoor', cursorText: cursorLabel(game, 'lampDoor'), hoverChoice: -1 };
+  return { hoverHotspot: 'rainBarrel', cursorText: cursorLabel(game, 'rainBarrel') };
 }
 
 function stageCottage(game) {
   playToSpectaclesInHand(game);
   selectItem(game, ITEM_SPECTACLES);
-  doInteract(game, 'bram');
-  // Advance the spectacles-given conversation to Bram's closing choice,
-  // so the frame shows him wearing his spectacles, key already handed
-  // over, asking what Wren will say.
-  let guard = 0;
-  while (game.dialogue && guard < 60) {
-    const line = game.dialogue.lines[game.dialogue.index];
-    if (line && line.choices) break;
-    advanceDialogue(game);
-    guard += 1;
-  }
+  standAt(game, 'bram');
+  beginDialogue(game, bramGreeting(game.flags));
   typeOutLine(game);
-  game.hero.x = 560;
-  game.hero.y = 548;
-  game.hero.targetX = 560;
-  game.hero.targetY = 548;
-  game.hero.facing = 1;
-  return { hoverHotspot: 'bram', cursorText: 'Choose what Wren says', hoverChoice: 0 };
+  return { hoverHotspot: 'bram', cursorText: 'Use Bram\u2019s spectacles on old bram' };
 }
 
 function stageLampRoom(game) {
@@ -142,28 +118,16 @@ function stageLampRoom(game) {
   doInteract(game, 'reservoir');
   finishDialogue(game);
   selectItem(game, ITEM_FLINT);
-  game.hero.x = 498;
-  game.hero.y = 548;
-  game.hero.targetX = 498;
-  game.hero.targetY = 548;
-  game.hero.facing = 1;
+  standAt(game, 'lamp');
   beginDialogue(game, [
     { who: HEROINE_NAME, text: 'Oil in, wick trimmed, storm at the glass. One spark, old girl. That\u2019s all I need from you.' },
   ]);
   typeOutLine(game);
-  return { hoverHotspot: 'lamp', cursorText: cursorLabel(game, 'lamp'), hoverChoice: -1 };
+  return { hoverHotspot: 'lamp', cursorText: cursorLabel(game, 'lamp') };
 }
 
 function stageEnding(game) {
-  playToKeyAndOil(game);
-  feedMiso(game);
-  doInteract(game, 'exitDoor');
-  doInteract(game, 'rainBarrel');
-  finishDialogue(game);
-  selectItem(game, ITEM_BRASS_KEY);
-  doInteract(game, 'lampDoor');
-  finishDialogue(game);
-  doInteract(game, 'lampDoor');
+  playToLampRoom(game);
   selectItem(game, ITEM_OIL_CAN);
   doInteract(game, 'reservoir');
   finishDialogue(game);
@@ -175,7 +139,7 @@ function stageEnding(game) {
   game.endingTimer = 6;
   game.lampBeamAngle = 0.7;
   for (let i = 0; i < 30; i += 1) stepGame(game, 1 / 60);
-  return { hoverHotspot: null, cursorText: 'The light burns', reveal: false, hoverChoice: -1 };
+  return { hoverHotspot: null, cursorText: 'The light burns', reveal: false };
 }
 
 export function stageShot(name) {
@@ -195,7 +159,7 @@ export function stageShot(name) {
       mouseY: 300,
       hoverHotspot: staged.hoverHotspot,
       hoverSlot: -1,
-      hoverChoice: staged.hoverChoice ?? -1,
+      hoverChoice: -1,
       revealHotspots: staged.reveal !== false,
       shotMode: true,
       cursorText: staged.cursorText,

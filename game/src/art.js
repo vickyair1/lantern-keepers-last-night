@@ -373,49 +373,10 @@ function paintForegroundRock(ctx, random) {
   }
 }
 
-// Channel buoys with red and green lights: the mail boat's road through
-// the teeth of Gull Rock, so the channel hotspot reads as a place.
-function paintChannelMarkers(ctx, lampLit) {
-  ctx.strokeStyle = 'rgba(255,240,200,0.35)';
-  ctx.lineWidth = 2.4;
-  ctx.setLineDash([10, 9]);
-  ctx.beginPath();
-  ctx.moveTo(600, 470);
-  ctx.quadraticCurveTo(700, 428, 812, 462);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  const buoys = [
-    { x: 612, y: 462, light: '#ff6e5e' },
-    { x: 798, y: 454, light: '#7fe0a0' },
-  ];
-  for (const buoy of buoys) {
-    ctx.fillStyle = '#23262e';
-    ctx.beginPath();
-    ctx.moveTo(buoy.x - 13, buoy.y + 8);
-    ctx.lineTo(buoy.x + 13, buoy.y + 8);
-    ctx.lineTo(buoy.x + 7, buoy.y - 8);
-    ctx.lineTo(buoy.x - 7, buoy.y - 8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = buoy.light;
-    ctx.beginPath();
-    ctx.arc(buoy.x, buoy.y - 14, 4.4, 0, Math.PI * 2);
-    ctx.fill();
-    const glow = ctx.createRadialGradient(buoy.x, buoy.y - 14, 2, buoy.x, buoy.y - 14, 22);
-    glow.addColorStop(0, lampLit ? 'rgba(255,240,190,0.5)' : 'rgba(255,255,255,0.28)');
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(buoy.x - 22, buoy.y - 36, 44, 44);
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.fillRect(buoy.x - 10, buoy.y + 11, 20, 2.4);
-  }
-}
-
 export function paintExteriorScene(ctx, options) {
   const random = createSeededRandom(20261207);
   paintDuskSky(ctx, random, options.dawn);
   paintSea(ctx, random, options.dawn);
-  paintChannelMarkers(ctx, options.lampLit);
   paintLighthouseTower(ctx, options.lampLit, options.dawn);
   paintCottageOutside(ctx);
   paintRainBarrelAndGarden(ctx, random);
@@ -425,7 +386,7 @@ export function paintExteriorScene(ctx, options) {
 
 function paintCottageWalls(ctx, random) {
   const wall = ctx.createLinearGradient(0, 0, 0, 600);
-  wall.addColorStop(0, '#7d5c3e');
+  wall.addColorStop(0, '#6b4c36');
   wall.addColorStop(0.6, PALETTE.interiorWall);
   wall.addColorStop(1, '#43301f');
   ctx.fillStyle = wall;
@@ -640,120 +601,9 @@ export function paintDriedFishOnTable(ctx) {
   ctx.fill();
 }
 
-// The cottage's upper walls: beams, a sea chart, jars, a hanging lamp and
-// the small furniture of a keeper's life, so the room reads warm and lived
-// in at any size instead of empty brown.
-function paintCottageWallDressing(ctx) {
-  // Ceiling beams.
-  ctx.fillStyle = '#2e2013';
-  ctx.fillRect(0, 26, STAGE_WIDTH, 26);
-  ctx.fillRect(0, 92, STAGE_WIDTH, 12);
-  for (const x of [210, 640, 1070]) ctx.fillRect(x, 26, 22, 78);
-  // Wainscot rail.
-  ctx.fillStyle = '#3d2c20';
-  ctx.fillRect(0, 296, STAGE_WIDTH, 8);
-  // Framed sea chart of the channel, left wall.
-  ctx.fillStyle = '#4a3a12';
-  ctx.fillRect(236, 128, 196, 140);
-  ctx.fillStyle = '#e8dcc0';
-  ctx.fillRect(246, 138, 176, 120);
-  ctx.fillStyle = '#457b9d';
-  ctx.beginPath();
-  ctx.moveTo(246, 210);
-  ctx.quadraticCurveTo(310, 188, 360, 216);
-  ctx.quadraticCurveTo(396, 234, 422, 224);
-  ctx.lineTo(422, 258);
-  ctx.lineTo(246, 258);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#7a5a3c';
-  ctx.beginPath();
-  ctx.moveTo(330, 196);
-  ctx.lineTo(356, 178);
-  ctx.lineTo(372, 196);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#8a3b2e';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 4]);
-  ctx.beginPath();
-  ctx.moveTo(258, 240);
-  ctx.quadraticCurveTo(330, 220, 408, 238);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#8a3b2e';
-  ctx.beginPath();
-  ctx.arc(352, 188, 3.4, 0, Math.PI * 2);
-  ctx.fill();
-  // Shelf of jars and tins, centre-left.
-  ctx.fillStyle = PALETTE.interiorWood;
-  ctx.fillRect(492, 168, 210, 10);
-  const jars = [
-    { x: 506, w: 26, h: 34, c: '#8a3b2e' },
-    { x: 542, w: 20, h: 26, c: '#c9a35c' },
-    { x: 572, w: 30, h: 38, c: '#457b9d' },
-    { x: 612, w: 22, h: 28, c: '#5d8a4a' },
-    { x: 644, w: 26, h: 32, c: '#7a5a8c' },
-  ];
-  for (const jar of jars) {
-    ctx.fillStyle = jar.c;
-    ctx.beginPath();
-    ctx.roundRect(jar.x, 168 - jar.h, jar.w, jar.h, 4);
-    ctx.fill();
-    ctx.fillStyle = '#2c1f14';
-    ctx.fillRect(jar.x + 3, 164 - jar.h, jar.w - 6, 5);
-  }
-  // Hanging oil lamp: chain, brass font, warm pool over the table.
-  ctx.strokeStyle = '#241708';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(640, 52);
-  ctx.lineTo(640, 96);
-  ctx.stroke();
-  ctx.fillStyle = '#7d6224';
-  ctx.beginPath();
-  ctx.roundRect(622, 96, 36, 20, 6);
-  ctx.fill();
-  ctx.fillStyle = '#ffe9a8';
-  ctx.beginPath();
-  ctx.ellipse(640, 108, 7, 11, 0, 0, Math.PI * 2);
-  ctx.fill();
-  const pool = ctx.createRadialGradient(640, 120, 8, 640, 190, 330);
-  pool.addColorStop(0, 'rgba(255,210,130,0.34)');
-  pool.addColorStop(1, 'rgba(255,210,130,0)');
-  ctx.fillStyle = pool;
-  ctx.fillRect(300, 60, 680, 420);
-  // Kettle by the hearth and a log pile.
-  ctx.fillStyle = '#23262e';
-  ctx.beginPath();
-  ctx.ellipse(676, 470, 22, 16, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#23262e';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(676, 458, 14, Math.PI, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = '#5a4232';
-  for (let i = 0; i < 3; i += 1) ctx.fillRect(372, 462 - i * 13, 52, 11);
-  ctx.fillStyle = '#c9a35c';
-  ctx.beginPath();
-  ctx.arc(424, 467, 5, 0, Math.PI * 2);
-  ctx.fill();
-  // Miso's basket by the door.
-  ctx.fillStyle = '#7a5a3c';
-  ctx.beginPath();
-  ctx.ellipse(300, 540, 42, 14, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#8a3b2e';
-  ctx.beginPath();
-  ctx.ellipse(300, 534, 34, 10, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
 export function paintCottageScene(ctx, flags) {
   const random = createSeededRandom(4451);
   paintCottageWalls(ctx, random);
-  paintCottageWallDressing(ctx);
   paintFireplace(ctx);
   if (!flags.hasSpectacles && !flags.bramCanSee) paintSpectaclesOnMantel(ctx);
   paintCottageFurniture(ctx);
@@ -846,9 +696,9 @@ function paintGreatLens(ctx, lampLit, oilPoured) {
       glass.addColorStop(0.5, '#ffe9a8');
       glass.addColorStop(1, '#c98f2e');
     } else {
-      glass.addColorStop(0, '#7d8aa0');
-      glass.addColorStop(0.5, '#e6eef6');
-      glass.addColorStop(1, '#7d8aa0');
+      glass.addColorStop(0, '#5d6a80');
+      glass.addColorStop(0.5, '#c3d2e4');
+      glass.addColorStop(1, '#5d6a80');
     }
     ctx.fillStyle = glass;
     ctx.beginPath();
@@ -886,26 +736,7 @@ function paintGreatLens(ctx, lampLit, oilPoured) {
     ctx.ellipse(640, 332, 12, 26, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Brass frame: uprights and rings that hold the optics, so the lens
-  // reads as a lamp's glass heart rather than stacked bars.
-  ctx.strokeStyle = PALETTE.brassDark;
-  ctx.lineWidth = 6;
-  for (const x of [566, 640, 714]) {
-    ctx.beginPath();
-    ctx.moveTo(x, 196);
-    ctx.lineTo(x, 392);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = PALETTE.brass;
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.ellipse(640, 196, 82, 10, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(640, 392, 82, 10, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  // Cap and the striking plate, mounted on the pedestal where the flint
-  // strikes, with old spark scars to prove it.
+  // Cap and striking plate.
   ctx.fillStyle = '#1c1f28';
   ctx.beginPath();
   ctx.moveTo(576, 190);
@@ -914,17 +745,7 @@ function paintGreatLens(ctx, lampLit, oilPoured) {
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#8d99b0';
-  ctx.beginPath();
-  ctx.roundRect(686, 398, 26, 44, 4);
-  ctx.fill();
-  ctx.strokeStyle = '#ffd97a';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(692, 412);
-  ctx.lineTo(700, 420);
-  ctx.moveTo(698, 428);
-  ctx.lineTo(706, 422);
-  ctx.stroke();
+  ctx.fillRect(706, 360, 12, 30);
 }
 
 function paintLampRoomDressing(ctx) {
@@ -985,29 +806,14 @@ function paintLampRoomDressing(ctx) {
   ctx.moveTo(924, 285);
   ctx.lineTo(1126, 285);
   ctx.stroke();
-  // The mail boat herself, small and lit, feeling for the channel.
-  ctx.fillStyle = '#0d1322';
-  ctx.beginPath();
-  ctx.moveTo(1006, 344);
-  ctx.lineTo(1086, 344);
-  ctx.lineTo(1072, 358);
-  ctx.lineTo(1018, 358);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillRect(1026, 328, 38, 16);
-  ctx.fillRect(1052, 316, 7, 14);
   ctx.fillStyle = '#ffd97a';
-  ctx.fillRect(1032, 333, 6, 6);
-  ctx.fillRect(1043, 333, 6, 6);
   ctx.beginPath();
   ctx.arc(1058, 330, 4, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ff6e5e';
   ctx.beginPath();
-  ctx.arc(1012, 340, 3, 0, Math.PI * 2);
+  ctx.arc(1046, 336, 3, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,240,190,0.4)';
-  ctx.fillRect(1024, 362, 44, 2.6);
   ctx.strokeStyle = 'rgba(190,215,255,0.45)';
   ctx.lineWidth = 2;
   for (let i = 0; i < 10; i += 1) {
@@ -1027,7 +833,7 @@ function paintLampRoomDressing(ctx) {
     ctx.lineTo(254 - i * 8, 452 + i * 24);
     ctx.stroke();
   }
-  // Tools on the wall: wrench, spare wick tin with its lid, a rope coil.
+  // Tools on the wall: wrench, spare wick tin.
   ctx.strokeStyle = '#8d99b0';
   ctx.lineWidth = 5;
   ctx.beginPath();
@@ -1035,19 +841,7 @@ function paintLampRoomDressing(ctx) {
   ctx.lineTo(852, 292);
   ctx.stroke();
   ctx.fillStyle = '#7a3b2e';
-  ctx.beginPath();
-  ctx.roundRect(824, 306, 34, 26, 4);
-  ctx.fill();
-  ctx.fillStyle = '#c9a35c';
-  ctx.fillRect(824, 306, 34, 6);
-  ctx.strokeStyle = '#c9a35c';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(852, 384, 20, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(852, 384, 12, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.fillRect(824, 306, 34, 26);
 }
 
 export function paintLampRoomScene(ctx, flags) {
